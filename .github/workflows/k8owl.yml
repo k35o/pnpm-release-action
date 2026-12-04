@@ -1,4 +1,4 @@
-name: Pavo
+name: k8owl
 
 on:
   pull_request:
@@ -9,9 +9,9 @@ on:
     types: [created]
 
 jobs:
-  pavo:
-    if: ${{ github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/pavo') }}
-    uses: k35o/pavo/.github/workflows/review.yml@f9d2957287e334bae2f89d88765fdd9c7876ba16 # main
+  k8owl:
+    if: ${{ github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/k8owl') }}
+    uses: k35o/k8owl/.github/workflows/review.yml@1ccd45e77abc80ae230ebcff2c38306e53725b3a # main
     with:
       instructions: default,typescript
     secrets: inherit
