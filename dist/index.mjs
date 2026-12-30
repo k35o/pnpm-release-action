@@ -1,17 +1,17 @@
 import { createRequire } from "node:module";
-import * as os$1 from "os";
-import os, { EOL } from "os";
+import * as os from "os";
+import os$1, { EOL } from "os";
 import * as crypto from "crypto";
 import * as fs from "fs";
 import { constants, existsSync, promises, readFileSync } from "fs";
 import * as path from "path";
 import * as events from "events";
-import { Buffer as Buffer$1 } from "node:buffer";
 import { StringDecoder } from "string_decoder";
-import * as child from "child_process";
 import { setTimeout as setTimeout$1 } from "timers";
-import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import * as child from "child_process";
+import { mkdtemp, readFile, realpath, rm as rm$1, writeFile as writeFile$1 } from "node:fs/promises";
 import { setTimeout as setTimeout$2 } from "node:timers/promises";
+import { Buffer as Buffer$1 } from "node:buffer";
 import { join } from "node:path";
 import { homedir, tmpdir } from "node:os";
 // \0rolldown/runtime.js
@@ -23,12 +23,14 @@ var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -100,7 +102,7 @@ function toCommandProperties(annotationProperties) {
 */
 function issueCommand(command, properties, message) {
 	const cmd = new Command(command, properties, message);
-	process.stdout.write(cmd.toString() + os$1.EOL);
+	process.stdout.write(cmd.toString() + os.EOL);
 }
 const CMD_STRING = "::";
 var Command = class {
@@ -139,14 +141,14 @@ function issueFileCommand(command, message) {
 	const filePath = process.env[`GITHUB_${command}`];
 	if (!filePath) throw new Error(`Unable to find environment variable for file command ${command}`);
 	if (!fs.existsSync(filePath)) throw new Error(`Missing file at path: ${filePath}`);
-	fs.appendFileSync(filePath, `${toCommandValue(message)}${os$1.EOL}`, { encoding: "utf8" });
+	fs.appendFileSync(filePath, `${toCommandValue(message)}${os.EOL}`, { encoding: "utf8" });
 }
 function prepareKeyValueMessage(key, value) {
 	const delimiter = `ghadelimiter_${crypto.randomUUID()}`;
 	const convertedValue = toCommandValue(value);
 	if (key.includes(delimiter)) throw new Error(`Unexpected input: name should not contain the delimiter "${delimiter}"`);
 	if (convertedValue.includes(delimiter)) throw new Error(`Unexpected input: value should not contain the delimiter "${delimiter}"`);
-	return `${key}<<${delimiter}${os$1.EOL}${convertedValue}${os$1.EOL}${delimiter}`;
+	return `${key}<<${delimiter}${os.EOL}${convertedValue}${os.EOL}${delimiter}`;
 }
 // node_modules/.pnpm/tunnel@0.0.6/node_modules/tunnel/lib/tunnel.js
 var require_tunnel$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -1903,7 +1905,7 @@ var require_dispatcher_base = /* @__PURE__ */ __commonJSMin(((exports, module) =
 		get webSocketOptions() {
 			return {
 				maxFragments: this[kWebSocketOptions].maxFragments ?? 131072,
-				maxPayloadSize: this[kWebSocketOptions].maxPayloadSize ?? 134217728
+				maxPayloadSize: this[kWebSocketOptions].maxPayloadSize ?? 0x8000000
 			};
 		}
 		get eventSourceOptions() {
@@ -6203,7 +6205,7 @@ var require_client_h2 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		});
 		return {
 			version: "h2",
-			defaultPipelining: Infinity,
+			defaultPipelining: 1e400,
 			write(...args) {
 				return writeH2(client, ...args);
 			},
@@ -9592,7 +9594,7 @@ var require_pending_interceptors_formatter = /* @__PURE__ */ __commonJSMin(((exp
 				"Status code": statusCode,
 				Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
 				Invocations: timesInvoked,
-				Remaining: persist ? Infinity : times - timesInvoked
+				Remaining: persist ? 1e400 : times - timesInvoked
 			}));
 			this.logger.table(withPrettyHeaders);
 			return this.transform.read().toString();
@@ -10042,7 +10044,7 @@ var require_dns = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			pick: interceptorOpts?.pick ?? null,
 			dualStack,
 			affinity,
-			maxItems: interceptorOpts?.maxItems ?? Infinity
+			maxItems: interceptorOpts?.maxItems ?? 1e400
 		});
 		return (dispatch) => {
 			return function dnsInterceptor(origDispatchOpts, handler) {
@@ -11449,8 +11451,8 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		}
 		if (!request.headersList.contains("accept", true)) request.headersList.append("accept", "*/*", true);
 		if (!request.headersList.contains("accept-language", true)) request.headersList.append("accept-language", "*", true);
-		if (request.priority === null) {}
-		if (subresourceSet.has(request.destination)) {}
+		request.priority;
+		subresourceSet.has(request.destination);
 		mainFetch(fetchParams).catch((err) => {
 			fetchParams.controller.terminate(err);
 		});
@@ -11482,7 +11484,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		})();
 		if (recursive) return response;
 		if (response.status !== 0 && !response.internalResponse) {
-			if (request.responseTainting === "cors") {}
+			request.responseTainting;
 			if (request.responseTainting === "basic") response = filterResponse(response, "basic");
 			else if (request.responseTainting === "cors") response = filterResponse(response, "cors");
 			else if (request.responseTainting === "opaque") response = filterResponse(response, "opaque");
@@ -11628,7 +11630,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		let response = null;
 		let actualResponse = null;
 		const timingInfo = fetchParams.timingInfo;
-		if (request.serviceWorkers === "all") {}
+		request.serviceWorkers;
 		if (response === null) {
 			if (request.redirect === "follow") request.serviceWorkers = "none";
 			actualResponse = response = await httpNetworkOrCacheFetch(fetchParams);
@@ -11703,7 +11705,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		if (httpRequest.body == null && ["POST", "PUT"].includes(httpRequest.method)) contentLengthHeaderValue = "0";
 		if (contentLength != null) contentLengthHeaderValue = isomorphicEncode(`${contentLength}`);
 		if (contentLengthHeaderValue != null) httpRequest.headersList.append("content-length", contentLengthHeaderValue, true);
-		if (contentLength != null && httpRequest.keepalive) {}
+		contentLength != null && httpRequest.keepalive;
 		if (httpRequest.referrer instanceof URL) httpRequest.headersList.append("referer", isomorphicEncode(httpRequest.referrer.href), true);
 		appendRequestOriginHeader(httpRequest);
 		appendFetchMetadata(httpRequest);
@@ -11720,13 +11722,12 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			else httpRequest.headersList.append("accept-encoding", "gzip, deflate", true);
 		}
 		httpRequest.headersList.delete("host", true);
-		if (includeCredentials) {}
 		httpRequest.cache = "no-store";
-		if (httpRequest.cache !== "no-store" && httpRequest.cache !== "reload") {}
+		httpRequest.cache !== "no-store" && httpRequest.cache;
 		if (response == null) {
 			if (httpRequest.cache === "only-if-cached") return makeNetworkError("only if cached");
 			const forwardResponse = await httpNetworkFetch(httpFetchParams, includeCredentials, isNewConnectionFetch);
-			if (!safeMethodsSet.has(httpRequest.method) && forwardResponse.status >= 200 && forwardResponse.status <= 399) {}
+			!safeMethodsSet.has(httpRequest.method) && forwardResponse.status >= 200 && forwardResponse.status;
 			if (response == null) response = forwardResponse;
 		}
 		response.urlList = [...httpRequest.urlList];
@@ -11742,7 +11743,6 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			fetchParams.controller.connection.destroy();
 			response = await httpNetworkOrCacheFetch(fetchParams, isAuthenticationFetch, true);
 		}
-		if (isAuthenticationFetch) {}
 		return response;
 	}
 	async function httpNetworkFetch(fetchParams, includeCredentials = false, forceNewConnection = false) {
@@ -11761,7 +11761,7 @@ var require_fetch = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		let response = null;
 		const timingInfo = fetchParams.timingInfo;
 		request.cache = "no-store";
-		if (request.mode === "websocket") {}
+		request.mode;
 		let requestBody = null;
 		if (request.body == null && fetchParams.processRequestEndOfBody) queueMicrotask(() => fetchParams.processRequestEndOfBody());
 		else if (request.body != null) {
@@ -12320,12 +12320,6 @@ var require_util$4 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const { types } = __require("node:util");
 	const { StringDecoder } = __require("string_decoder");
 	const { btoa } = __require("node:buffer");
-	/** @type {PropertyDescriptor} */
-	const staticPropertyDescriptors = {
-		enumerable: true,
-		writable: false,
-		configurable: false
-	};
 	/**
 	* @see https://w3c.github.io/FileAPI/#readOperation
 	* @param {import('./filereader').FileReader} fr
@@ -12481,7 +12475,11 @@ var require_util$4 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		}, new Uint8Array(size));
 	}
 	module.exports = {
-		staticPropertyDescriptors,
+		staticPropertyDescriptors: {
+			enumerable: true,
+			writable: false,
+			configurable: false
+		},
 		readOperation,
 		fireAProgressEvent
 	};
@@ -13123,7 +13121,7 @@ var require_cache = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			}
 			return true;
 		}
-		#internalMatchAll(request, options, maxResponses = Infinity) {
+		#internalMatchAll(request, options, maxResponses = 1e400) {
 			let r = null;
 			if (request !== void 0) {
 				if (request instanceof Request) {
@@ -16194,7 +16192,7 @@ var MediaTypes;
 HttpCodes.MovedPermanently, HttpCodes.ResourceMoved, HttpCodes.SeeOther, HttpCodes.TemporaryRedirect, HttpCodes.PermanentRedirect;
 HttpCodes.BadGateway, HttpCodes.ServiceUnavailable, HttpCodes.GatewayTimeout;
 // node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/summary.js
-var __awaiter$7 = function(thisArg, _arguments, P, generator) {
+var __awaiter$7 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16220,8 +16218,8 @@ var __awaiter$7 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
-const { access, appendFile, writeFile: writeFile$1 } = promises;
+});
+const { access, appendFile, writeFile } = promises;
 const SUMMARY_ENV_VAR = "GITHUB_STEP_SUMMARY";
 var Summary = class {
 	constructor() {
@@ -16272,7 +16270,7 @@ var Summary = class {
 		return __awaiter$7(this, void 0, void 0, function* () {
 			const overwrite = !!(options === null || options === void 0 ? void 0 : options.overwrite);
 			const filePath = yield this.filePath();
-			yield (overwrite ? writeFile$1 : appendFile)(filePath, this._buffer, { encoding: "utf8" });
+			yield (overwrite ? writeFile : appendFile)(filePath, this._buffer, { encoding: "utf8" });
 			return this.emptyBuffer();
 		});
 	}
@@ -16476,7 +16474,7 @@ var Summary = class {
 };
 const summary = new Summary();
 // node_modules/.pnpm/@actions+io@3.0.2/node_modules/@actions/io/lib/io-util.js
-var __awaiter$6 = function(thisArg, _arguments, P, generator) {
+var __awaiter$6 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16502,8 +16500,8 @@ var __awaiter$6 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
-const { chmod, copyFile, lstat, mkdir, open, readdir, rename, rm: rm$1, rmdir, stat, symlink, unlink } = fs.promises;
+});
+const { chmod, copyFile, lstat, mkdir, open, readdir, rename, rm, rmdir, stat, symlink, unlink } = fs.promises;
 const IS_WINDOWS$1 = process.platform === "win32";
 fs.constants.O_RDONLY;
 function exists(fsPath) {
@@ -16587,7 +16585,7 @@ function isUnixExecutable(stats) {
 	return (stats.mode & 1) > 0 || (stats.mode & 8) > 0 && process.getgid !== void 0 && stats.gid === process.getgid() || (stats.mode & 64) > 0 && process.getuid !== void 0 && stats.uid === process.getuid();
 }
 // node_modules/.pnpm/@actions+io@3.0.2/node_modules/@actions/io/lib/io.js
-var __awaiter$5 = function(thisArg, _arguments, P, generator) {
+var __awaiter$5 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16613,7 +16611,7 @@ var __awaiter$5 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 /**
 * Returns path of a tool had the tool actually been invoked.  Resolves via paths.
 * If you check and the tool does not exist, it will throw.
@@ -16669,7 +16667,7 @@ function findInPath(tool) {
 	});
 }
 // node_modules/.pnpm/@actions+exec@3.0.0/node_modules/@actions/exec/lib/toolrunner.js
-var __awaiter$4 = function(thisArg, _arguments, P, generator) {
+var __awaiter$4 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16695,7 +16693,7 @@ var __awaiter$4 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 const IS_WINDOWS = process.platform === "win32";
 var ToolRunner = class extends events.EventEmitter {
 	constructor(toolPath, args, options) {
@@ -16732,11 +16730,11 @@ var ToolRunner = class extends events.EventEmitter {
 	_processLineBuffer(data, strBuffer, onLine) {
 		try {
 			let s = strBuffer + data.toString();
-			let n = s.indexOf(os$1.EOL);
+			let n = s.indexOf(os.EOL);
 			while (n > -1) {
 				onLine(s.substring(0, n));
-				s = s.substring(n + os$1.EOL.length);
-				n = s.indexOf(os$1.EOL);
+				s = s.substring(n + os.EOL.length);
+				n = s.indexOf(os.EOL);
 			}
 			return s;
 		} catch (err) {
@@ -16876,7 +16874,7 @@ var ToolRunner = class extends events.EventEmitter {
 				this._debug("arguments:");
 				for (const arg of this.args) this._debug(`   ${arg}`);
 				const optionsNonNull = this._cloneExecOptions(this.options);
-				if (!optionsNonNull.silent && optionsNonNull.outStream) optionsNonNull.outStream.write(this._getCommandString(optionsNonNull) + os$1.EOL);
+				if (!optionsNonNull.silent && optionsNonNull.outStream) optionsNonNull.outStream.write(this._getCommandString(optionsNonNull) + os.EOL);
 				const state = new ExecState(optionsNonNull, this.toolPath);
 				state.on("debug", (message) => {
 					this._debug(message);
@@ -17026,7 +17024,7 @@ var ExecState = class ExecState extends events.EventEmitter {
 	}
 };
 // node_modules/.pnpm/@actions+exec@3.0.0/node_modules/@actions/exec/lib/exec.js
-var __awaiter$3 = function(thisArg, _arguments, P, generator) {
+var __awaiter$3 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -17052,7 +17050,7 @@ var __awaiter$3 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 /**
 * Exec a command.
 * Output will be streamed to the live console.
@@ -17113,8 +17111,8 @@ function getExecOutput(commandLine, args, options) {
 		};
 	});
 }
-os.platform();
-os.arch();
+os$1.platform();
+os$1.arch();
 /**
 * The code to exit an action
 */
@@ -17169,7 +17167,7 @@ function setSecret(secret) {
 */
 function setOutput(name, value) {
 	if (process.env["GITHUB_OUTPUT"] || "") return issueFileCommand("OUTPUT", prepareKeyValueMessage(name, value));
-	process.stdout.write(os$1.EOL);
+	process.stdout.write(os.EOL);
 	issueCommand("set-output", { name }, toCommandValue(value));
 }
 /**
@@ -17209,7 +17207,7 @@ function warning(message, properties = {}) {
 * @param message info message
 */
 function info(message) {
-	process.stdout.write(message + os$1.EOL);
+	process.stdout.write(message + os.EOL);
 }
 // node_modules/.pnpm/semver@7.8.6/node_modules/semver/internal/lrucache.js
 var require_lrucache = /* @__PURE__ */ __commonJSMin(((exports, module) => {
@@ -17261,7 +17259,7 @@ var require_constants = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		MAX_SAFE_COMPONENT_LENGTH: 16,
 		MAX_SAFE_BUILD_LENGTH: 250,
 		MAX_SAFE_INTEGER: Number.MAX_SAFE_INTEGER || 
-		/* istanbul ignore next */ 9007199254740991,
+		/* istanbul ignore next */ 0x1fffffffffffff,
 		WHITESPACE_CHARACTERS: [
 			"	",
 			"\n",
@@ -18584,8 +18582,7 @@ var require_proxy = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	function checkBypass(reqUrl) {
 		if (!reqUrl.hostname) return false;
-		const reqHost = reqUrl.hostname;
-		if (isLoopbackAddress(reqHost)) return true;
+		if (isLoopbackAddress(reqUrl.hostname)) return true;
 		const noProxy = process.env["no_proxy"] || process.env["NO_PROXY"] || "";
 		if (!noProxy) return false;
 		let reqPort;
@@ -19206,7 +19203,7 @@ var import_lib = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((export
 	exports.HttpClient = HttpClient;
 	const lowercaseKeys = (obj) => Object.keys(obj).reduce((c, k) => (c[k.toLowerCase()] = obj[k], c), {});
 })))(), 1);
-var __awaiter = function(thisArg, _arguments, P, generator) {
+var __awaiter = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -19232,7 +19229,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 function getAuthString(token, options) {
 	if (!token && !options.auth) throw new Error("Parameter token or opts.auth is required");
 	else if (token && options.auth) throw new Error("Parameters token and opts.auth may not both be specified");
@@ -24908,14 +24905,6 @@ var require_tags = /* @__PURE__ */ __commonJSMin(((exports) => {
 		set: set.set,
 		timestamp: timestamp.timestamp
 	};
-	const coreKnownTags = {
-		"tag:yaml.org,2002:binary": binary.binary,
-		"tag:yaml.org,2002:merge": merge.merge,
-		"tag:yaml.org,2002:omap": omap.omap,
-		"tag:yaml.org,2002:pairs": pairs.pairs,
-		"tag:yaml.org,2002:set": set.set,
-		"tag:yaml.org,2002:timestamp": timestamp.timestamp
-	};
 	function getTags(customTags, schemaName, addMergeTag) {
 		const schemaTags = schemas.get(schemaName);
 		if (schemaTags && !customTags) return addMergeTag && !schemaTags.includes(merge.merge) ? schemaTags.concat(merge.merge) : schemaTags.slice();
@@ -24941,7 +24930,14 @@ var require_tags = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return tags;
 		}, []);
 	}
-	exports.coreKnownTags = coreKnownTags;
+	exports.coreKnownTags = {
+		"tag:yaml.org,2002:binary": binary.binary,
+		"tag:yaml.org,2002:merge": merge.merge,
+		"tag:yaml.org,2002:omap": omap.omap,
+		"tag:yaml.org,2002:pairs": pairs.pairs,
+		"tag:yaml.org,2002:set": set.set,
+		"tag:yaml.org,2002:timestamp": timestamp.timestamp
+	};
 	exports.getTags = getTags;
 }));
 // node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/Schema.js
@@ -25045,7 +25041,11 @@ var require_Document = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var applyReviver = require_applyReviver();
 	var createNode = require_createNode();
 	var directives = require_directives();
-	var Document = class Document {
+	function assertCollection(contents) {
+		if (identity.isCollection(contents)) return true;
+		throw new Error("Expected a YAML collection as document contents");
+	}
+	exports.Document = class Document {
 		constructor(value, replacer, options) {
 			/** A comment before this Document */
 			this.commentBefore = null;
@@ -25306,11 +25306,6 @@ var require_Document = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return stringifyDocument.stringifyDocument(this, options);
 		}
 	};
-	function assertCollection(contents) {
-		if (identity.isCollection(contents)) return true;
-		throw new Error("Expected a YAML collection as document contents");
-	}
-	exports.Document = Document;
 }));
 // node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/errors.js
 var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -29110,7 +29105,7 @@ const isSinglePackageWorkspace = async (cwd, packages) => {
 };
 const summaryPath = (cwd) => join(cwd, "pnpm-publish-summary.json");
 const execStagePublish = async (cwd, publishBranch, group) => {
-	await rm(summaryPath(cwd), { force: true });
+	await rm$1(summaryPath(cwd), { force: true });
 	await runCommand(cwd, "pnpm", [
 		"stage",
 		"publish",
@@ -29440,7 +29435,7 @@ const detectPlan = async (cwd) => {
 			"--force",
 			worktree
 		]).catch(() => void 0);
-		await rm(worktree, {
+		await rm$1(worktree, {
 			recursive: true,
 			force: true
 		}).catch(() => void 0);
@@ -29586,7 +29581,7 @@ const ensureNpmAuth = async () => {
 	}
 	if (existing.includes("registry.npmjs.org/:_authToken=")) return;
 	const prefix = existing === "" || existing.endsWith("\n") ? "" : "\n";
-	await writeFile(npmrc, `${existing}${prefix}//registry.npmjs.org/:_authToken=${token}\n`);
+	await writeFile$1(npmrc, `${existing}${prefix}//registry.npmjs.org/:_authToken=${token}\n`);
 };
 // src/main.ts
 const setPlanOutputs = (mode, plan) => {
